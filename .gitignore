@@ -1,3 +1,4 @@
 .env
 .idea
 files.json
+/postgres-data

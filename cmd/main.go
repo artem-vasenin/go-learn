@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"learn/configs"
 	"learn/internal/auth"
+	"learn/pkg/db"
 	"net/http"
 )
 
 func main() {
 	conf := configs.LoadConf()
+	_ = db.NewDb(conf)
 	router := http.NewServeMux()
 	auth.NewAuthHandler(router, auth.AuthHandlerDeps{Conf: conf})
 
