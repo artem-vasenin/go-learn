@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Guestbook</title>
+</head>
+<body>
+<h1>Guestbook</h1>
+<p>{{len .}} total signatures - <a href="/new">Add new signature</a></p>
+<div>
+    <ul>
+        {{range .}}
+        <li>{{.}}</li>
+        {{end}}
+    </ul>
+</div>
+</body>
+</html>
