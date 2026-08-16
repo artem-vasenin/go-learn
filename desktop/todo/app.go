@@ -40,11 +40,11 @@ func (a *App) GetTodos() ([]Todo, error) {
 	return a.todoStore.GetTodos()
 }
 
-func (a *App) CreateTodo(title string) error {
+func (a *App) CreateTodo(title string) (Todo, error) {
 	return a.todoStore.CreateTodo(title)
 }
 
-func (a *App) ToggleTodo(id int) error {
+func (a *App) ToggleTodo(id int) (Todo, error) {
 	return a.todoStore.ToggleTodo(id)
 }
 

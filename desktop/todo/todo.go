@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 )
 
 type Todo struct {
@@ -26,7 +25,7 @@ func (s *TodoStore) GetTodos() ([]Todo, error) {
 	}
 	defer rows.Close()
 
-	var todos []Todo
+	todos := make([]Todo, 0)
 
 	for rows.Next() {
 		var todo Todo
@@ -49,54 +48,62 @@ func (s *TodoStore) GetTodos() ([]Todo, error) {
 	return todos, nil
 }
 
-func (s *TodoStore) CreateTodo(title string) error {
-	_, err := s.db.Exec(`
-		INSERT INTO todos (title)
-		VALUES (?)
-	`, title)
+func (s *TodoStore) CreateTodo(title string) (Todo, error) {
+	result, err := s.db.Exec(`
+		INSERT INTO todos (title, completed)
+		VALUES (?, ?)
+	`, title, false)
+	if err != nil {
+		return Todo{}, err
+	}
 
-	return err
+	id, err := result.LastInsertId()
+	if err != nil {
+		return Todo{}, err
+	}
+
+	return Todo{
+		ID:        int(id),
+		Title:     title,
+		Completed: false,
+	}, nil
 }
 
-func (s *TodoStore) ToggleTodo(id int) error {
-	result, err := s.db.Exec(`
-		UPDATE todos
-		SET completed = NOT completed
+func (s *TodoStore) ToggleTodo(id int) (Todo, error) {
+	var todo Todo
+
+	err := s.db.QueryRow(`
+		SELECT id, title, completed
+		FROM todos
 		WHERE id = ?
-	`, id)
+	`, id).Scan(
+		&todo.ID,
+		&todo.Title,
+		&todo.Completed,
+	)
 	if err != nil {
-		return err
+		return Todo{}, err
 	}
 
-	rowsAffected, err := result.RowsAffected()
+	todo.Completed = !todo.Completed
+
+	_, err = s.db.Exec(`
+		UPDATE todos
+		SET completed = ?
+		WHERE id = ?
+	`, todo.Completed, todo.ID)
 	if err != nil {
-		return err
+		return Todo{}, err
 	}
 
-	if rowsAffected == 0 {
-		return fmt.Errorf("todo with id %d not found", id)
-	}
-
-	return nil
+	return todo, nil
 }
 
 func (s *TodoStore) DeleteTodo(id int) error {
-	result, err := s.db.Exec(`
+	_, err := s.db.Exec(`
 		DELETE FROM todos
 		WHERE id = ?
 	`, id)
-	if err != nil {
-		return err
-	}
 
-	rowsAffected, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-
-	if rowsAffected == 0 {
-		return fmt.Errorf("todo with id %d not found", id)
-	}
-
-	return nil
+	return err
 }
