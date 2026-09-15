@@ -2,9 +2,12 @@
 package main
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"math/rand"
+	"os"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -22,15 +25,17 @@ var wds = map[int8][10]string{
 
 // getWord Получить основное игровое слово.
 func getWord() string {
-	var lng int8
-	var num int = rand.Intn(10)
+	var lng int
+	sc := bufio.NewScanner(os.Stdin)
+	num := rand.Intn(10)
 	fmt.Print("Укажите длину слова для игры (4, 5, 6, 7 или 8 букв): ")
-	_, err := fmt.Scan(&lng)
+	sc.Scan()
+	lng, err := strconv.Atoi(sc.Text())
 	if err != nil || (lng < 4 || lng > 8) {
 		fmt.Println("Штош... не хотите указывать длину, значит укажем самое длинное слово - ловите 8 букв!")
 		lng = 8
 	}
-	return wds[lng][num]
+	return wds[int8(lng)][num]
 }
 
 // runeInWord Поиск рун в слове.
@@ -67,8 +72,10 @@ func drawWord(w string, tr []rune) {
 // getChar Запросить у пользователя букву.
 func getChar() (rune, error) {
 	var ch string
+	sc := bufio.NewScanner(os.Stdin)
 	fmt.Printf("%s", "Введите букву: ")
-	fmt.Scan(&ch)
+	sc.Scan()
+	ch = sc.Text()
 	if utf8.RuneCountInString(ch) != 1 {
 		return 0, errors.New(("Так себе попытка. Надо вводить букву а не что попало... минус балл остряк!"))
 	}
@@ -118,6 +125,7 @@ func game(w string, t []rune) {
 		if err != nil {
 			fmt.Println("\n", err)
 			cnt++
+			drawMan(cnt)
 			continue
 		}
 		if !strings.ContainsRune(w, ch) {
