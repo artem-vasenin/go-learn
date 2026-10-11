@@ -2,16 +2,20 @@ package main
 
 import (
 	"fmt"
-)
+	"net/http"
 
-const (
-	a = iota
-	b
-	c = 5
-	d
-	e = iota
+	"github.com/go-chi/chi/v5"
 )
 
 func main() {
-	fmt.Println(a, b, c, d, e)
+	r := chi.NewRouter()
+
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("Привет, программист!"))
+	})
+
+	if err := http.ListenAndServe(":3000", r); err != nil {
+		fmt.Printf("Start server error: %s", err.Error())
+		return
+	}
 }
